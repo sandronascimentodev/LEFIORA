@@ -289,7 +289,7 @@
     tradicional: { gussetColor: 0xd9cbb8, bgRgb: [227, 214, 195] },
     cacau:       { gussetColor: 0x2b1615, bgRgb: [56, 30, 29] },
     salgada:     { gussetColor: 0x0f2b20, bgRgb: [20, 52, 40] },
-    proteica:    { gussetColor: 0x062f38, bgRgb: [8, 56, 67] }
+    proteica:    { gussetColor: 0x4d1721, bgRgb: [108, 32, 45] }
   };
 
   const materialBanks = {}; // key -> { front200, front50, back, gusset }
@@ -318,48 +318,41 @@
       H
     );
 
-    // Clamp outer 34px on left & right and 18px on top/bottom from inner seal pixels
-    // so any transparent/white die-cut background around the WebP pouch disappears 100%
+    // Replace only transparent or pure-white outer corner cut-outs with pouch background color
+    // (No horizontal margin clamping so side botanical illustrations stay 100% intact)
     const imgData = ctx.getImageData(0, 0, W, H);
     const d = imgData.data;
-    const marginX = 44;
-
     for (let y = 0; y < H; y++) {
-      const row = y * W * 4;
-      const leftSample = row + marginX * 4;
-      const rightSample = row + (W - 1 - marginX) * 4;
-
-      for (let x = 0; x < marginX; x++) {
-        const i = row + x * 4;
-        // If pixel is very bright/white background or near edge, replace with inner seal pixel
-        d[i] = d[leftSample];
-        d[i + 1] = d[leftSample + 1];
-        d[i + 2] = d[leftSample + 2];
-        d[i + 3] = 255;
-      }
-      for (let x = W - marginX; x < W; x++) {
-        const i = row + x * 4;
-        d[i] = d[rightSample];
-        d[i + 1] = d[rightSample + 1];
-        d[i + 2] = d[rightSample + 2];
-        d[i + 3] = 255;
+      for (let x = 0; x < 24 || x >= W - 24; x++) {
+        if (x === 24) {
+          x = W - 25;
+          continue;
+        }
+        const i = (y * W + x) * 4;
+        const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+        if (a < 220 || (r > 246 && g > 246 && b > 244)) {
+          d[i] = edgeRgb[0];
+          d[i + 1] = edgeRgb[1];
+          d[i + 2] = edgeRgb[2];
+          d[i + 3] = 255;
+        }
       }
     }
     ctx.putImageData(imgData, 0, 0);
 
-    // If 50g version of Tradicional/Cacau/Salgada, badge "50 G" cleanly at bottom
+    // If 50g version, badge "50g" cleanly at bottom
     if (is50g) {
-      const sampleY = Math.floor(H * 0.855);
+      const sampleY = Math.floor(H * 0.92);
       const sampleX = Math.floor(W * 0.5);
-      const p = ctx.getImageData(sampleX - 110, sampleY, 1, 1).data;
+      const p = ctx.getImageData(sampleX - 130, sampleY, 1, 1).data;
       ctx.fillStyle = `rgb(${p[0]}, ${p[1]}, ${p[2]})`;
-      ctx.fillRect(W * 0.38, H * 0.825, W * 0.24, H * 0.055);
+      ctx.fillRect(W * 0.36, H * 0.885, W * 0.28, H * 0.075);
 
-      ctx.font = '700 42px Arial, sans-serif';
-      ctx.fillStyle = '#C99E48';
+      ctx.font = '700 44px Arial, sans-serif';
+      ctx.fillStyle = '#D5AE61';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('5 0 G', W * 0.5, H * 0.854);
+      ctx.fillText('50g', W * 0.5, H * 0.922);
     }
 
     const tex = new THREE.CanvasTexture(c);
@@ -369,8 +362,8 @@
   }
 
   function initMaterialBanks(onAllReady) {
-    const keys = ['tradicional', 'cacau', 'salgada'];
-    let pending = keys.length * 2 + 1; // front + back for 3 flavors + 1 proteica sheet
+    const keys = ['tradicional', 'cacau', 'salgada', 'proteica'];
+    let pending = keys.length * 2; // front + back for all 4 flavors
 
     function markDone() {
       pending--;
@@ -421,12 +414,15 @@
 
       const fImg = new Image();
       fImg.onload = () => {
-        const crop = {
-          x: fImg.width * 0.045,
-          y: fImg.height * 0.018,
-          w: fImg.width * 0.91,
-          h: fImg.height * 0.964
-        };
+        const isPreCropped = key === 'proteica';
+        const crop = isPreCropped
+          ? { x: 0, y: 0, w: fImg.width, h: fImg.height }
+          : {
+              x: fImg.width * 0.052,
+              y: fImg.height * 0.022,
+              w: fImg.width * 0.896,
+              h: fImg.height * 0.956
+            };
         frontMat200.map = createStudioPouchCanvas(fImg, crop, pal.bgRgb, false);
         frontMat200.needsUpdate = true;
 
@@ -439,57 +435,12 @@
       const bImg = new Image();
       bImg.onload = () => {
         const crop = { x: 0, y: 0, w: bImg.width, h: bImg.height };
-        backMat.map = createStudioPouchCanvas(bImg, crop, [210, 210, 205], false);
+        backMat.map = createStudioPouchCanvas(bImg, crop, [215, 215, 210], false);
         backMat.needsUpdate = true;
         markDone();
       };
       bImg.src = data.back;
     });
-
-    // Proteica 200g and 50g extracted from granoly-proteica.webp (1536x1024)
-    const protPal = flavorPalette.proteica;
-    const protFront200 = new THREE.MeshStandardMaterial({
-      roughness: 0.4,
-      metalness: 0.16,
-      bumpMap: sharedBumpTex,
-      bumpScale: 0.045,
-      envMapIntensity: 1.3
-    });
-    const protFront50 = new THREE.MeshStandardMaterial({
-      roughness: 0.4,
-      metalness: 0.16,
-      bumpMap: sharedBumpTex,
-      bumpScale: 0.045,
-      envMapIntensity: 1.3
-    });
-    const protGusset = new THREE.MeshStandardMaterial({
-      color: protPal.gussetColor,
-      roughness: 0.6,
-      side: THREE.DoubleSide
-    });
-
-    materialBanks.proteica = {
-      front200: protFront200,
-      front50: protFront50,
-      back: materialBanks.tradicional.back, // Translucent granola back with nutrition table
-      gusset: protGusset
-    };
-
-    const pImg = new Image();
-    pImg.onload = () => {
-      // In granoly-proteica.webp (1536 x 1024):
-      // 50g pouch is at x=188..592, y=312..964
-      // 200g pouch is at x=722..1356, y=38..964
-      const crop200 = { x: 730, y: 42, w: 618, h: 918 };
-      const crop50 = { x: 194, y: 316, w: 392, h: 644 };
-      protFront200.map = createStudioPouchCanvas(pImg, crop200, protPal.bgRgb, false);
-      protFront200.needsUpdate = true;
-
-      protFront50.map = createStudioPouchCanvas(pImg, crop50, protPal.bgRgb, false);
-      protFront50.needsUpdate = true;
-      markDone();
-    };
-    pImg.src = window.GRANOLY_VR3_TEXTURES.proteica.sheet;
   }
 
   // Helper to assemble a 3D Pouch Group for a given flavor and size ('200g' or '50g')
@@ -500,9 +451,8 @@
     const pouchBody = new THREE.Group();
     const frontMesh = new THREE.Mesh(sharedFrontGeo, sizeMode === '50g' ? bank.front50 : bank.front200);
     const backMesh = new THREE.Mesh(sharedBackGeo, bank.back);
-    const gussetMesh = new THREE.Mesh(sharedGussetGeo, bank.gusset);
 
-    pouchBody.add(frontMesh, backMesh, gussetMesh);
+    pouchBody.add(frontMesh, backMesh);
 
     if (sizeMode === '50g') {
       pouchBody.scale.set(0.71, 0.69, 0.76);
@@ -517,17 +467,16 @@
     shadowMesh.position.set(0, -5.95, 0);
 
     group.add(pouchBody, shadowMesh);
-    group.userData = { pouchBody, frontMesh, backMesh, gussetMesh, shadowMesh, sizeMode };
+    group.userData = { pouchBody, frontMesh, backMesh, shadowMesh, sizeMode };
     return group;
   }
 
   function applyFlavorToPouchInstance(instanceGroup, flavorKey) {
     const bank = materialBanks[flavorKey];
     if (!bank) return;
-    const { frontMesh, backMesh, gussetMesh, sizeMode } = instanceGroup.userData;
+    const { frontMesh, backMesh, sizeMode } = instanceGroup.userData;
     frontMesh.material = sizeMode === '50g' ? bank.front50 : bank.front200;
     backMesh.material = bank.back;
-    gussetMesh.material = bank.gusset;
   }
 
   // Create a clean WebGL Studio Renderer + Lighting for a container element

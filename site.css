@@ -763,7 +763,7 @@ small {
 /* Protein Launch Section (with 3D Pouch Stage) */
 .protein-launch {
   padding: clamp(3rem, 8vw, 8rem) 5vw;
-  background: radial-gradient(ellipse at 50% 0, #153a3c, #071718 68%);
+  background: radial-gradient(ellipse at 50% 0, #3d1821, #0e1712 72%);
   text-align: center;
 }
 
