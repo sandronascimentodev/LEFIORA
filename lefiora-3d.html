@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEFIORA // GRANOLY 200g — Renderizador PBR Fotorrealista 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050E09;
+      --bg-panel: rgba(9, 25, 16, 0.76);
+      --gold-primary: #D4AF37;
+      --gold-light: #F7E7B4;
+      --text-cream: #F9F6F0;
+      --text-muted: #9EB5A7;
+      --border-gold: rgba(212, 175, 55, 0.26);
+      --font-serif: 'Cinzel', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-cream);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #webgl-pouch {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #webgl-pouch:active {
+      cursor: grabbing;
+    }
+
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 68% 46%, rgba(28, 86, 52, 0.52) 0%, transparent 56%),
+        radial-gradient(circle at 25% 75%, rgba(212, 175, 55, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, #030A06 0%, #081A10 50%, #030905 100%);
+      pointer-events: none;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1360px, calc(100vw - 2.5rem));
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.5rem;
+      background: rgba(5, 16, 10, 0.8);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-gold);
+      border-radius: 999px;
+    }
+
+    .brand {
+      text-decoration: none;
+      color: var(--text-cream);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.6rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: color 0.25s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--gold-light);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+    }
+
+    .btn-gold,
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.58rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      border: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F0D078 0%, #B8860B 100%);
+      color: #051009;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.35);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.65);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+    }
+
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--gold-primary);
+    }
+
+    /* Floating PBR Studio Inspector Dock */
+    .studio-dock {
+      position: fixed;
+      bottom: 1.4rem;
+      right: 1.6rem;
+      z-index: 95;
+      background: rgba(6, 19, 12, 0.88);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 1.15rem 1.3rem;
+      width: 335px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .dock-title {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gold-primary);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    }
+
+    .dock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .dock-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      color: var(--text-cream);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn:hover,
+    .dock-btn.active {
+      background: rgba(212, 175, 55, 0.24);
+      border-color: var(--gold-primary);
+      color: var(--gold-light);
+    }
+
+    .pbr-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 0.55rem;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold-primary);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .dock-hint {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--gold-light);
+      text-align: center;
+      opacity: 0.85;
+    }
+
+    /* Story Sections */
+    main {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .section {
+      min-height: 100vh;
+      width: min(1340px, calc(100vw - 3rem));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 6.5rem 0;
+    }
+
+    .section.right {
+      justify-content: flex-end;
+    }
+
+    .card-story {
+      max-width: 540px;
+      pointer-events: auto;
+      background: var(--bg-panel);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-gold);
+      border-radius: 28px;
+      padding: 2.5rem;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+    }
+
+    .hero-block {
+      max-width: 580px;
+      pointer-events: auto;
+    }
+
+    .badge-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border-gold);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 1.3rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.6rem, 4.7vw, 4.4rem);
+      line-height: 1.05;
+      margin-bottom: 1.2rem;
+      color: var(--text-cream);
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, #FFF7DC 0%, #D4AF37 55%, #AA7C11 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      line-height: 1.12;
+      margin-bottom: 1rem;
+      color: var(--gold-light);
+    }
+
+    p.lead {
+      font-size: 1.04rem;
+      line-height: 1.66;
+      color: var(--text-muted);
+      margin-bottom: 1.6rem;
+    }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.3rem;
+    }
+
+    .pill-spec {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.42rem 0.82rem;
+      border-radius: 99px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: var(--gold-light);
+    }
+
+    .nutri-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-top: 1.3rem;
+    }
+
+    .nutri-box {
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 14px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .nutri-box strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--gold-light);
+    }
+
+    .nutri-box span {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+
+      .studio-dock {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="ambient-backdrop"></div>
+  <div id="webgl-pouch" title="Arraste para girar a embalagem e ver o reflexo metálico no logo GRANOLY"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="#sec-frente" class="brand">
+      <div class="brand-title">LEFIORA // GRANOLY PBR</div>
+      <div class="brand-sub">HOT STAMPING FOIL + SPOT UV + HDRI STUDIO + DOYPACK MESH</div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#sec-frente" class="active">01. Foil Metálico &amp; Verniz</a></li>
+      <li><a href="#sec-ingredientes">02. Ingredientes 3D</a></li>
+      <li><a href="#sec-verso">03. Janela Translúcida</a></li>
+      <li><a href="#sec-inspecao">04. Sanfona &amp; Ziplock</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="index.html" class="btn-outline">← Site Clear Street</a>
+      <button class="btn-gold" id="btn-flip-180">Virar Frente / Verso ↻</button>
+    </div>
+  </header>
+
+  <!-- Floating PBR Studio Inspector Dock -->
+  <aside class="studio-dock">
+    <div class="dock-title">
+      <span>ESTÚDIO PBR EM TEMPO REAL</span>
+      <span id="angle-readout">FRENTE 0°</span>
+    </div>
+
+    <div class="dock-grid">
+      <button class="dock-btn active" data-cam="front">01. FRENTE PBR</button>
+      <button class="dock-btn" data-cam="back">02. VERSO (GRÃOS)</button>
+      <button class="dock-btn" data-cam="side">03. COSTURA &amp; FUNDO</button>
+      <button class="dock-btn" data-cam="explode">04. EXPLODIR GRÃOS</button>
+    </div>
+
+    <div class="pbr-sliders">
+      <div class="slider-row">
+        <label>
+          <span>POSIÇÃO DO SOFTBOX (REFLEXO FOIL)</span>
+          <strong id="lbl-light">ESTÚDIO DINÂMICO</strong>
+        </label>
+        <input type="range" id="slider-light" min="-12" max="12" step="0.2" value="4" />
+      </div>
+      <div class="slider-row">
+        <label>
+          <span>RELEVO DE DOBRAS &amp; ZIPPER (BUMP)</span>
+          <strong id="lbl-bump">100% REALISTA</strong>
+        </label>
+        <input type="range" id="slider-bump" min="0" max="0.25" step="0.01" value="0.09" />
+      </div>
+    </div>
+
+    <div class="dock-hint">✨ Gire devagar para ver o reflexo metálico correr no logo GRANOLY</div>
+  </aside>
+
+  <!-- Storytelling Sections -->
+  <main>
+
+    <!-- SECTION 1: PBR GOLD FOIL & SPOT UV -->
+    <section class="section" id="sec-frente" data-view="front">
+      <div class="hero-block">
+        <div class="badge-gold">✦ UPGRADE FOTORREALISTA PBR ATIVADO</div>
+        <h1>
+          Hot Stamping <span>Dourado</span> &amp; Verniz UV.
+        </h1>
+        <p class="lead">
+          Agora sua embalagem possui <strong>3 mapas físicos separados</strong>: o fundo verde tem toque fosco aveludado
+          (<em>Soft-Touch</em>), o logo <strong>GRANOLY</strong> e os ramos laterais têm reflexo metálico de <em>Hot
+            Stamping</em>, e as frutas centrais possuem <strong>Verniz Localizado</strong> de alto brilho sob iluminação
+          HDRI de estúdio.
+        </p>
+        <div style="display: flex; gap: 0.9rem; flex-wrap: wrap;">
+          <button class="btn-gold" id="btn-sweep-light">Passar Feixe de Luz no Dourado ✨</button>
+          <a href="#sec-verso" class="btn-outline">Ver Verso com Grãos ↓</a>
+        </div>
+        <div class="pills-row">
+          <span class="pill-spec">✦ METALNESS MAP (FOIL DOURADO)</span>
+          <span class="pill-spec">✦ ROUGHNESS MAP (SOFT-TOUCH + UV)</span>
+          <span class="pill-spec">✦ NORMAL/BUMP (SOLDA + DOBRAS)</span>
+          <span class="pill-spec">✦ SANFONA INFERIOR FECHADA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FLOATING INGREDIENTS -->
+    <section class="section right" id="sec-ingredientes" data-view="ingredients">
+      <div class="card-story">
+        <div class="badge-gold">02 // COMPOSIÇÃO TRIDIMENSIONAL</div>
+        <h2>Iluminação HDRI de Estúdio Fotográfico.</h2>
+        <p class="lead">
+          Criamos um ambiente virtual 360° com 3 <em>softboxes</em> de estúdio (`THREE.PMREMGenerator`). Conforme a
+          embalagem e os ingredientes flutuam, as superfícies curvas refletem as luzes do estúdio com precisão física.
+        </p>
+        <div class="nutri-mini">
+          <div class="nutri-box">
+            <strong>Foil</strong>
+            <span>METALNESS 0.95</span>
+          </div>
+          <div class="nutri-box">
+            <strong>Matte</strong>
+            <span>ROUGHNESS 0.78</span>
+          </div>
+          <div class="nutri-box">
+            <strong>Spot UV</strong>
+            <span>CLEARCOAT FRUTAS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: BACK TRANSLUCENT POUCH -->
+    <section class="section" id="sec-verso" data-view="back">
+      <div class="card-story">
+        <div class="badge-gold">03 // JANELA TRASEIRA JATEADA</div>
+        <h2>Plástico Translúcido + Rótulo Fosco de Papel.</h2>
+        <p class="lead">
+          No verso, o mapa de rugosidade diferencia o <strong>filme plástico acetinado</strong> (que reflete a luz na
+          janela dos grãos e no trilho do <em>ziplock</em>) do <strong>adesivo branco fosco</strong> onde está impressa
+          a tabela nutricional.
+        </p>
+        <div class="nutri-mini">
+          <div class="nutri-box">
+            <strong>190 kcal</strong>
+            <span>PORÇÃO 50g</span>
+          </div>
+          <div class="nutri-box">
+            <strong>5g</strong>
+            <span>PROTEÍNAS</span>
+          </div>
+          <div class="nutri-box">
+            <strong>Zero</strong>
+            <span>SÓDIO / TRANS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SIDE SEAM & BOTTOM GUSSET -->
+    <section class="section right" id="sec-inspecao" data-view="side">
+      <div class="card-story">
+        <div class="badge-gold">04 // GEOMETRIA DOYPACK COSTURADA</div>
+        <h2>Solda Térmica Serrilhada, Picote e Sanfona Inferior.</h2>
+        <p class="lead">
+          As folhas frontal e traseira agora são unidas nas bordas termoseladas, com recorte real dos picotes de
+          abertura (<em>tear notches</em>) e sanfona inferior côncava no fundo do pacote.
+        </p>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button class="btn-gold" onclick="window.setPouchView('front')">Olhar Frente</button>
+          <button class="btn-outline" onclick="window.setPouchView('back')">Olhar Verso</button>
+          <button class="btn-outline" onclick="window.setPouchView('side')">Olhar Costura Lateral</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script src="lefiora_textures.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. SMOOTH SCROLL ---
+      if (typeof Lenis !== 'undefined') {
+        const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+        function raf(t) {
+          lenis.raf(t);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+      }
+
+      // --- 2. THREE.JS SCENE, RENDERER & STUDIO HDRI ENVIRONMENT ---
+      const container = document.getElementById('webgl-pouch');
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 0, 21.0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      // Generate Procedural Studio Softbox HDRI Environment using PMREMGenerator
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x06120b);
+
+      // Overhead & Side Studio Softbox Panels inside the Reflection Map
+      const softboxGeo = new THREE.PlaneGeometry(18, 28);
+      const softboxWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      const softboxGold = new THREE.MeshBasicMaterial({ color: 0xffe49e, side: THREE.DoubleSide });
+      const softboxGreen = new THREE.MeshBasicMaterial({ color: 0x388e5a, side: THREE.DoubleSide });
+
+      const sbLeft = new THREE.Mesh(softboxGeo, softboxGold);
+      sbLeft.position.set(-18, 6, 12);
+      sbLeft.lookAt(0, 0, 0);
+      envScene.add(sbLeft);
+
+      const sbRight = new THREE.Mesh(softboxGeo, softboxWhite);
+      sbRight.position.set(16, 10, 15);
+      sbRight.lookAt(0, 0, 0);
+      envScene.add(sbRight);
+
+      const sbTop = new THREE.Mesh(new THREE.PlaneGeometry(26, 16), softboxWhite);
+      sbTop.position.set(0, 22, 8);
+      sbTop.lookAt(0, 0, 0);
+      envScene.add(sbTop);
+
+      const sbBack = new THREE.Mesh(softboxGeo, softboxGreen);
+      sbBack.position.set(0, -10, -18);
+      sbBack.lookAt(0, 0, 0);
+      envScene.add(sbBack);
+
+      const envRT = pmremGenerator.fromScene(envScene, 0.04);
+      scene.environment = envRT.texture;
+
+      // Direct Dynamic Lights for Interactive Foil Sweep
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+      scene.add(ambientLight);
+
+      const sweepLight = new THREE.SpotLight(0xfff1c9, 2.6, 55, Math.PI / 3.2, 0.65, 1.2);
+      sweepLight.position.set(5, 8, 16);
+      scene.add(sweepLight);
+
+      const rimLight = new THREE.PointLight(0xd4af37, 1.8, 45);
+      rimLight.position.set(-13, 6, -11);
+      scene.add(rimLight);
+
+      const backFillLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      backFillLight.position.set(4, 6, -16);
+      scene.add(backFillLight);
+
+      // --- 3. MASTER GROUPS ---
+      const stageGroup = new THREE.Group();
+      stageGroup.position.set(4.0, 0, 0);
+      scene.add(stageGroup);
+
+      const pouchGroup = new THREE.Group();
+      stageGroup.add(pouchGroup);
+
+      // Soft Contact Shadow underneath the levitating pouch
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 256;
+      shadowCanvas.height = 256;
+      const sCtx = shadowCanvas.getContext('2d');
+      const sGrad = sCtx.createRadialGradient(128, 128, 10, 128, 128, 120);
+      sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
+      sGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.25)');
+      sGrad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+      sCtx.fillStyle = sGrad;
+      sCtx.fillRect(0, 0, 256, 256);
+
+      const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(8.5, 4.2),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.set(0, -6.2, 0);
+      stageGroup.add(shadowPlane);
+
+      // --- 4. WATERTIGHT DOYPACK (STAND-UP POUCH) GEOMETRY ---
+      // Stitches outer edges to Z = 0, sculpts bottom inward gusset fold,
+      // extruded ziplock ridge, and organic corner tension creases.
+      function buildRealisticDoypackGeometry(isBackFace) {
+        const width = 7.45;
+        const height = 11.15;
+        const segX = 110;
+        const segY = 160;
+
+        const geo = new THREE.PlaneGeometry(width, height, segX, segY);
+        const pos = geo.attributes.position;
+        const uvs = geo.attributes.uv;
+
+        for (let i = 0; i < pos.count; i++) {
+          const u = uvs.getX(i); // 0..1
+          const v = uvs.getY(i); // 0..1 (0 = bottom, 1 = top)
+
+          const nx = (u - 0.5) * 2.0; // -1..1
+          const absX = Math.abs(nx);
+
+          // Authentic Stand-Up Pouch silhouette taper:
+          // Wide at top seal, slightly pinched around middle waist, flared & rounded at base
+          let xCoord = pos.getX(i);
+          const silhouetteScale =
+            1.0 -
+            0.032 * Math.pow(1.0 - v, 1.35) -
+            0.014 * Math.sin(v * Math.PI);
+          xCoord *= silhouetteScale;
+
+          // Tear notches (picotes) cut into left & right edges at v ≈ 0.905
+          const notchDist = Math.abs(v - 0.905);
+          if (notchDist < 0.011 && absX > 0.92) {
+            const notchDepth = Math.cos((notchDist / 0.011) * (Math.PI * 0.5)) * 0.045;
+            xCoord *= (1.0 - notchDepth);
+          }
+
+          // Slightly rounded outer corners at the 4 extremities
+          let yCoord = pos.getY(i);
+
+          // 1. Horizontal pillow dome (0 along the outer 6.5% heat-seal margin so front & back touch!)
+          const sealMarginX = 0.925;
+          let horizDome = 0;
+          if (absX < sealMarginX) {
+            horizDome = Math.pow(Math.cos((absX / sealMarginX) * (Math.PI * 0.5)), 0.72);
+          }
+
+          // 2. Vertical Doypack profile:
+          // - Top header (v > 0.855): flat pinched seal
+          // - Body (0.03 < v < 0.855): plump lower belly where 200g of granola sits
+          // - Bottom gusset (v < 0.03): curves smoothly to meet the bottom fold
+          let vertDome = 0;
+          if (v > 0.018 && v < 0.855) {
+            const nv = (v - 0.018) / 0.837;
+            // Fullest around nv = 0.28 (lower belly)
+            vertDome = Math.sin(Math.pow(nv, 0.65) * Math.PI) * (1.28 - 0.38 * nv);
+          }
+
+          let zDepth = horizDome * vertDome * 1.44;
+
+          // 3. Double-track Ziplock ridge at v ≈ 0.865 and v ≈ 0.852
+          const zip1 = Math.abs(v - 0.866);
+          const zip2 = Math.abs(v - 0.850);
+          if (zip1 < 0.011 && absX < 0.95) {
+            zDepth += Math.cos((zip1 / 0.011) * (Math.PI * 0.5)) * 0.095;
+          }
+          if (zip2 < 0.009 && absX < 0.95) {
+            zDepth += Math.cos((zip2 / 0.009) * (Math.PI * 0.5)) * 0.065;
+          }
+
+          // 4. Realistic plastic corner pull wrinkles (diagonal tension lines from the 4 seal corners)
+          const cornerDiag1 = Math.sin((nx * 6.5 + v * 9.0) * 1.7) * Math.exp(-Math.pow(v - 0.72, 2) * 18.0);
+          const cornerDiag2 = Math.cos((nx * 7.5 - v * 8.0) * 1.6) * Math.exp(-Math.pow(v - 0.18, 2) * 16.0);
+          const edgeTension = Math.sin(absX * Math.PI) * horizDome;
+          zDepth += (cornerDiag1 + cornerDiag2) * 0.042 * edgeTension;
+
+          // 5. Outer heat-seal thickness (tiny 0.008 offset so front & back meet cleanly like laminated film)
+          const filmHalfThickness = 0.008;
+          const finalZ = (zDepth + filmHalfThickness) * (isBackFace ? -1 : 1);
+
+          pos.setX(i, xCoord);
+          pos.setY(i, yCoord);
+          pos.setZ(i, finalZ);
+
+          if (isBackFace) {
+            uvs.setX(i, 1.0 - u);
+          }
+        }
+
+        if (isBackFace) {
+          const index = geo.getIndex();
+          const arr = index.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            const tmp = arr[i + 1];
+            arr[i + 1] = arr[i + 2];
+            arr[i + 2] = tmp;
+          }
+          index.needsUpdate = true;
+        }
+
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // Build Curved Bottom Gusset (Sanfona Inferior) closing the bottom cavity of the pouch
+      function buildBottomGussetGeometry() {
+        const gussetGeo = new THREE.PlaneGeometry(6.6, 2.2, 60, 24);
+        const pos = gussetGeo.attributes.position;
+        const uvs = gussetGeo.attributes.uv;
+        for (let i = 0; i < pos.count; i++) {
+          const u = uvs.getX(i); // 0..1 across width
+          const v = uvs.getY(i); // 0..1 front to back
+          const nx = (u - 0.5) * 2.0;
+          const nz = (v - 0.5) * 2.0;
+          const x = nx * 3.25;
+          const z = nz * 1.15 * Math.cos(nx * Math.PI * 0.48);
+          // Tucks upward into the pouch base like a real folded gusset
+          const y = -5.52 + Math.cos(nz * Math.PI * 0.5) * Math.cos(nx * Math.PI * 0.45) * 0.42;
+          pos.setXYZ(i, x, y, z);
+        }
+        gussetGeo.computeVertexNormals();
+        return gussetGeo;
+      }
+
+      // --- 5. DYNAMIC PBR MAP GENERATOR (FOIL METALNESS, SPOT UV ROUGHNESS, HEAT-SEAL BUMP) ---
+      const frontGeo = buildRealisticDoypackGeometry(false);
+      const backGeo = buildRealisticDoypackGeometry(true);
+
+      const frontMat = new THREE.MeshStandardMaterial({
+        roughness: 0.72,
+        metalness: 0.88,
+        envMapIntensity: 1.55
+      });
+
+      const backMat = new THREE.MeshStandardMaterial({
+        roughness: 0.42,
+        metalness: 0.12,
+        envMapIntensity: 1.25
+      });
+
+      const frontMesh = new THREE.Mesh(frontGeo, frontMat);
+      const backMesh = new THREE.Mesh(backGeo, backMat);
+      pouchGroup.add(frontMesh, backMesh);
+
+      const gussetMesh = new THREE.Mesh(
+        buildBottomGussetGeometry(),
+        new THREE.MeshStandardMaterial({ color: 0x0f291c, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide })
+      );
+      pouchGroup.add(gussetMesh);
+
+      // Load Front, Back & Flat Artwork to synthesize pixel-accurate PBR maps
+      const imgFront = new Image();
+      const imgBack = new Image();
+      const imgFlat = new Image();
+
+      let loadedCount = 0;
+      function onImagesReady() {
+        loadedCount++;
+        if (loadedCount < 3) return;
+
+        const W = 1024;
+        const H = 1536;
+
+        // 1. Clean Color Canvas for Front & Back (clamping outer 26px to pure pouch edge color)
+        function createCleanedColorCanvas(sourceImg, isBack) {
+          const c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(sourceImg, 0, 0, W, H);
+
+          // Sample inside the seal (x=42 and x=W-42) row-by-row to eliminate any outer background pixel
+          const imgData = ctx.getImageData(0, 0, W, H);
+          const d = imgData.data;
+          const margin = 38;
+          for (let y = 0; y < H; y++) {
+            const rowOffset = y * W * 4;
+            const leftSampleIdx = rowOffset + margin * 4;
+            const rightSampleIdx = rowOffset + (W - 1 - margin) * 4;
+
+            for (let x = 0; x < margin; x++) {
+              const idx = rowOffset + x * 4;
+              d[idx] = d[leftSampleIdx];
+              d[idx + 1] = d[leftSampleIdx + 1];
+              d[idx + 2] = d[leftSampleIdx + 2];
+            }
+            for (let x = W - margin; x < W; x++) {
+              const idx = rowOffset + x * 4;
+              d[idx] = d[rightSampleIdx];
+              d[idx + 1] = d[rightSampleIdx + 1];
+              d[idx + 2] = d[rightSampleIdx + 2];
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          return c;
+        }
+
+        const frontColorCanvas = createCleanedColorCanvas(imgFront, false);
+        const backColorCanvas = createCleanedColorCanvas(imgBack, true);
+
+        // 2. Synthesize Front PBR Maps (Metalness, Roughness, Bump) from Flat Artwork + Procedural Seals
+        const flatCanvas = document.createElement('canvas');
+        flatCanvas.width = W;
+        flatCanvas.height = H;
+        const flatCtx = flatCanvas.getContext('2d');
+        flatCtx.drawImage(imgFlat, 0, 0, W, H);
+        const flatData = flatCtx.getImageData(0, 0, W, H).data;
+
+        const metalCanvas = document.createElement('canvas');
+        const roughCanvas = document.createElement('canvas');
+        const bumpCanvas = document.createElement('canvas');
+        metalCanvas.width = roughCanvas.width = bumpCanvas.width = W;
+        metalCanvas.height = roughCanvas.height = bumpCanvas.height = H;
+
+        const mCtx = metalCanvas.getContext('2d');
+        const rCtx = roughCanvas.getContext('2d');
+        const bCtx = bumpCanvas.getContext('2d');
+
+        const mImg = mCtx.createImageData(W, H);
+        const rImg = rCtx.createImageData(W, H);
+        const bImg = bCtx.createImageData(W, H);
+        const mD = mImg.data;
+        const rD = rImg.data;
+        const bD = bImg.data;
+
+        for (let y = 0; y < H; y++) {
+          const ny = y / H; // 0 = top, 1 = bottom
+          for (let x = 0; x < W; x++) {
+            const nx = x / W; // 0 = left, 1 = right
+            const idx = (y * W + x) * 4;
+
+            const r = flatData[idx];
+            const g = flatData[idx + 1];
+            const b = flatData[idx + 2];
+
+            // Detect regions:
+            // Center fruit illustration (Almond, Coconut, Cranberry): ny between 0.46 and 0.84, nx between 0.08 and 0.92
+            const inFruitBox = ny > 0.47 && ny < 0.845 && nx > 0.07 && nx < 0.93;
+            const isGreenBg = g > r * 1.12 && g < 95 && r < 45;
+
+            // Detect Gold Foil (GRANOLY logo, golden botanical lines on sides, 100% VEGANO badge, 200G)
+            const warmGoldScore = (r - b) + (g - b) * 0.6;
+            const isGoldFoil = !inFruitBox && warmGoldScore > 65 && r > 110;
+
+            // Detect White Crisp Typography (LEFIORA, TRADICIONAL, SEM GLÚTEN...)
+            const isWhiteText = r > 190 && g > 190 && b > 180 && !inFruitBox;
+
+            // Detect Fruit pixels inside center illustration
+            const isFruitArtwork = inFruitBox && !isGreenBg;
+
+            // Heat-seal border zones (left 5.5%, right 5.5%, top 11%)
+            const isSideSeal = nx < 0.055 || nx > 0.945;
+            const isTopSeal = ny < 0.11;
+            const isZiplock = Math.abs(ny - 0.135) < 0.018;
+
+            let metalVal = 12;   // default non-metallic (0..255)
+            let roughVal = 198;  // default soft-touch matte green (~0.78 roughness)
+            let bumpVal = 128;   // neutral height
+
+            if (isGoldFoil) {
+              // Metallic Gold Hot-Stamping!
+              metalVal = 250; // ~0.98 metalness
+              roughVal = 36;  // ~0.14 roughness (mirror gold shine)
+              bumpVal = 195;  // embossed foil relief
+            } else if (isFruitArtwork) {
+              // Glossy Spot UV Varnish over Almond, Coconut & Cranberry!
+              metalVal = 20;
+              roughVal = 42;  // ~0.16 roughness (high-gloss varnish)
+              bumpVal = 165;
+            } else if (isWhiteText) {
+              metalVal = 30;
+              roughVal = 90;
+              bumpVal = 155;
+            }
+
+            // Add heat-seal serration crimps & ziplock groove relief to Bump & Roughness
+            if (isSideSeal || isTopSeal) {
+              roughVal = 105; // pressed satin polymer seal
+              const crimp = Math.sin(y * 1.4) * Math.sin(x * 1.4) * 26;
+              bumpVal = 115 + crimp;
+            } else if (isZiplock) {
+              roughVal = 85;
+              bumpVal = 235;
+            } else {
+              // Subtle plastic wrinkle waves in the bump map
+              const wave =
+                Math.sin(nx * 18.0 + ny * 12.0) * 14.0 +
+                Math.cos(nx * 9.0 - ny * 20.0) * 10.0;
+              bumpVal = Math.min(255, Math.max(0, bumpVal + wave));
+            }
+
+            mD[idx] = mD[idx + 1] = mD[idx + 2] = metalVal;
+            mD[idx + 3] = 255;
+
+            rD[idx] = rD[idx + 1] = rD[idx + 2] = roughVal;
+            rD[idx + 3] = 255;
+
+            bD[idx] = bD[idx + 1] = bD[idx + 2] = bumpVal;
+            bD[idx + 3] = 255;
+          }
+        }
+
+        mCtx.putImageData(mImg, 0, 0);
+        rCtx.putImageData(rImg, 0, 0);
+        bCtx.putImageData(bImg, 0, 0);
+
+        const frontColorTex = new THREE.CanvasTexture(frontColorCanvas);
+        const backColorTex = new THREE.CanvasTexture(backColorCanvas);
+        const metalTex = new THREE.CanvasTexture(metalCanvas);
+        const roughTex = new THREE.CanvasTexture(roughCanvas);
+        const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+
+        frontColorTex.encoding = THREE.sRGBEncoding;
+        backColorTex.encoding = THREE.sRGBEncoding;
+
+        const maxAniso = renderer.capabilities.getMaxAnisotropy();
+        [frontColorTex, backColorTex, metalTex, roughTex, bumpTex].forEach((t) => {
+          t.anisotropy = maxAniso;
+          t.needsUpdate = true;
+        });
+
+        frontMat.map = frontColorTex;
+        frontMat.metalnessMap = metalTex;
+        frontMat.roughnessMap = roughTex;
+        frontMat.bumpMap = bumpTex;
+        frontMat.bumpScale = 0.09;
+        frontMat.needsUpdate = true;
+
+        backMat.map = backColorTex;
+        backMat.bumpMap = bumpTex;
+        backMat.bumpScale = 0.05;
+        backMat.needsUpdate = true;
+      }
+
+      imgFront.onload = onImagesReady;
+      imgBack.onload = onImagesReady;
+      imgFlat.onload = onImagesReady;
+
+      imgFront.src = window.LEFIORA_TEXTURES.front;
+      imgBack.src = window.LEFIORA_TEXTURES.back;
+      imgFlat.src = window.LEFIORA_TEXTURES.flatMask;
+
+      // --- 6. FLOATING 3D INGREDIENTS ---
+      const ingredientsGroup = new THREE.Group();
+      stageGroup.add(ingredientsGroup);
+      const floatingItems = [];
+
+      const almondMat = new THREE.MeshStandardMaterial({ color: 0xa85f2c, roughness: 0.48, metalness: 0.05 });
+      const coconutMat = new THREE.MeshStandardMaterial({ color: 0xf9f1e3, roughness: 0.35, side: THREE.DoubleSide });
+      const cranberryMat = new THREE.MeshStandardMaterial({ color: 0x94101e, roughness: 0.14, metalness: 0.08 });
+      const pepitaMat = new THREE.MeshStandardMaterial({ color: 0x5c7a3b, roughness: 0.42 });
+
+      const almondGeo = new THREE.SphereGeometry(0.42, 24, 18);
+      almondGeo.scale(0.62, 1.26, 0.42);
+
+      const cranberryGeo = new THREE.SphereGeometry(0.35, 20, 20);
+      cranberryGeo.scale(1.0, 0.86, 0.92);
+
+      const pepitaGeo = new THREE.SphereGeometry(0.28, 16, 12);
+      pepitaGeo.scale(0.65, 1.22, 0.22);
+
+      const coconutGeo = new THREE.CylinderGeometry(0.54, 0.64, 0.92, 18, 1, true, 0, Math.PI * 0.85);
+      coconutGeo.scale(1, 1, 0.5);
+
+      for (let i = 0; i < 26; i++) {
+        const type = i % 4;
+        const mesh = new THREE.Mesh(
+          type === 0 ? almondGeo : type === 1 ? coconutGeo : type === 2 ? cranberryGeo : pepitaGeo,
+          type === 0 ? almondMat : type === 1 ? coconutMat : type === 2 ? cranberryMat : pepitaMat
+        );
+
+        const angle = (i / 26) * Math.PI * 2;
+        const baseRadius = 5.3 + (i % 3) * 1.15;
+        const baseY = ((i / 26) - 0.5) * 10.2;
+        const baseZ = Math.sin(angle * 2) * 2.5;
+
+        mesh.position.set(Math.cos(angle) * baseRadius, baseY, baseZ);
+        mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        ingredientsGroup.add(mesh);
+
+        floatingItems.push({
+          mesh,
+          angle,
+          baseRadius,
+          baseY,
+          rotSpeedX: (Math.random() - 0.5) * 0.014,
+          rotSpeedY: (Math.random() - 0.5) * 0.014,
+          floatOffset: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Golden Dust Particles
+      const dustGeo = new THREE.BufferGeometry();
+      const dustPos = new Float32Array(800 * 3);
+      for (let i = 0; i < 800 * 3; i += 3) {
+        dustPos[i] = (Math.random() - 0.5) * 34;
+        dustPos[i + 1] = (Math.random() - 0.5) * 22;
+        dustPos[i + 2] = (Math.random() - 0.5) * 16 - 3;
+      }
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dustPoints = new THREE.Points(
+        dustGeo,
+        new THREE.PointsMaterial({ color: 0xd4af37, size: 0.085, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending })
+      );
+      scene.add(dustPoints);
+
+      // --- 7. CAMERA & STUDIO INSPECTOR CONTROLS ---
+      const state = {
+        targetRotY: -0.18,
+        targetRotX: 0.04,
+        explodeFactor: 1.0
+      };
+
+      const angleReadout = document.getElementById('angle-readout');
+      const dockBtns = document.querySelectorAll('.dock-btn');
+
+      function updateDockUI(activeKey, label) {
+        dockBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-cam') === activeKey));
+        if (angleReadout && label) angleReadout.textContent = label;
+      }
+
+      window.setPouchView = function (view) {
+        const isMobile = window.innerWidth < 900;
+        if (view === 'front') {
+          state.targetRotY = -0.18;
+          state.targetRotX = 0.04;
+          gsap.to(stageGroup.position, { x: isMobile ? 0 : 4.0, y: 0, z: 0, duration: 1.4, ease: 'power3.out' });
+          gsap.to(state, { explodeFactor: 1.0, duration: 1.2 });
+          updateDockUI('front', 'FRENTE PBR');
+        } else if (view === 'ingredients') {
+          state.targetRotY = 0.42;
+          state.targetRotX = -0.05;
+          gsap.to(stageGroup.position, { x: isMobile ? 0 : -4.0, y: 0, z: 1.6, duration: 1.4, ease: 'power3.out' });
+          gsap.to(state, { explodeFactor: 1.48, duration: 1.4, ease: 'back.out(1.4)' });
+          updateDockUI('explode', 'ÓRBITA 3D');
+        } else if (view === 'back') {
+          state.targetRotY = Math.PI - 0.14;
+          state.targetRotX = 0.03;
+          gsap.to(stageGroup.position, { x: isMobile ? 0 : 4.0, y: 0, z: 1.2, duration: 1.5, ease: 'power3.inOut' });
+          gsap.to(state, { explodeFactor: 0.95, duration: 1.2 });
+          updateDockUI('back', 'VERSO 180°');
+        } else if (view === 'side') {
+          state.targetRotY = Math.PI * 0.48;
+          state.targetRotX = 0.12;
+          gsap.to(stageGroup.position, { x: isMobile ? 0 : -3.8, y: 0, z: 2.2, duration: 1.4, ease: 'power3.inOut' });
+          updateDockUI('side', 'COSTURA 90°');
+        }
+      };
+
+      dockBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cam = btn.getAttribute('data-cam');
+          if (cam === 'explode') {
+            const nextExp = state.explodeFactor > 1.2 ? 1.0 : 1.65;
+            gsap.to(state, { explodeFactor: nextExp, duration: 1.2, ease: 'back.out(1.5)' });
+            updateDockUI('explode', nextExp > 1.2 ? 'EXPLODIDO' : 'NORMAL');
+          } else {
+            window.setPouchView(cam);
+          }
+        });
+      });
+
+      document.getElementById('btn-flip-180')?.addEventListener('click', () => {
+        const isShowingBack = Math.abs(state.targetRotY % (Math.PI * 2)) > 1.5;
+        window.setPouchView(isShowingBack ? 'front' : 'back');
+      });
+
+      // Gold Foil Light Sweep Button
+      document.getElementById('btn-sweep-light')?.addEventListener('click', () => {
+        gsap.fromTo(
+          state,
+          { targetRotY: -0.58 },
+          { targetRotY: 0.48, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: 1 }
+        );
+        gsap.fromTo(
+          sweepLight.position,
+          { x: -12 },
+          { x: 12, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: 1 }
+        );
+      });
+
+      // Sliders for Softbox & Bump Relief
+      const sliderLight = document.getElementById('slider-light');
+      const sliderBump = document.getElementById('slider-bump');
+      const lblBump = document.getElementById('lbl-bump');
+
+      sliderLight?.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        sweepLight.position.x = val;
+      });
+
+      sliderBump?.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        frontMat.bumpScale = val;
+        backMat.bumpScale = val * 0.6;
+        if (lblBump) lblBump.textContent = `${Math.round((val / 0.09) * 100)}%`;
+      });
+
+      // ScrollTrigger Choreography
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+        document.querySelectorAll('.section').forEach((sec) => {
+          const view = sec.getAttribute('data-view');
+          ScrollTrigger.create({
+            trigger: sec,
+            start: 'top 55%',
+            end: 'bottom 45%',
+            onEnter: () => window.setPouchView(view),
+            onEnterBack: () => window.setPouchView(view)
+          });
+        });
+      }
+
+      // --- 8. INTERACTIVE DRAG TO ORBIT 360° ---
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let mouseNormX = 0;
+      let mouseNormY = 0;
+
+      window.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('a, button, input, .card-story, .studio-dock, .navbar')) return;
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        mouseNormX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseNormY = (e.clientY / window.innerHeight - 0.5) * 2;
+
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        state.targetRotY += dx * 0.011;
+        state.targetRotX = Math.max(-0.85, Math.min(0.85, state.targetRotX + dy * 0.008));
+        prevX = e.clientX;
+        prevY = e.clientY;
+
+        const deg = Math.round(((state.targetRotY * 180) / Math.PI) % 360);
+        if (angleReadout) angleReadout.textContent = `LIVRE ${deg}°`;
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      // --- 9. RENDER LOOP ---
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        const targetYWithParallax = state.targetRotY + mouseNormX * 0.14;
+        const targetXWithParallax = state.targetRotX + mouseNormY * 0.08;
+
+        pouchGroup.rotation.y += (targetYWithParallax - pouchGroup.rotation.y) * 0.08;
+        pouchGroup.rotation.x += (targetXWithParallax - pouchGroup.rotation.x) * 0.08;
+
+        const floatY = Math.sin(t * 1.5) * 0.2;
+        pouchGroup.position.y = floatY;
+
+        // Scale contact shadow slightly as pouch levitates
+        const shadowScale = 1.0 - floatY * 0.12;
+        shadowPlane.scale.set(shadowScale, shadowScale, 1);
+
+        floatingItems.forEach((item) => {
+          item.mesh.rotation.x += item.rotSpeedX;
+          item.mesh.rotation.y += item.rotSpeedY;
+          const orbitAngle = item.angle + t * 0.16;
+          const r = item.baseRadius * state.explodeFactor;
+          item.mesh.position.x = Math.cos(orbitAngle) * r;
+          item.mesh.position.z = Math.sin(orbitAngle) * (r * 0.48);
+          item.mesh.position.y = item.baseY * state.explodeFactor + Math.sin(t * 1.7 + item.floatOffset) * 0.32;
+        });
+
+        dustPoints.rotation.y = t * 0.025;
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    })();
+  </script>
+</body>
+
+</html>

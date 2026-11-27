@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e17">
+  <meta name="description" content="Granoly, da Lefiora. Pitch de marketing, pesquisa, campanha e embalagens interativas em 3D.">
+  <title>Granoly · Lefiora</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#inicio">Pular para o conteúdo</a>
+
+  <header class="top">
+    <a class="brand" href="#inicio">Granoly<span>LEFIORA</span></a>
+    <nav aria-label="Seções do pitch">
+      <a href="#problema">Diagnóstico</a>
+      <a href="#marca">Marca</a>
+      <a href="#linha">Sabores 3D</a>
+      <a href="#formatos">Preços &amp; 50g/200g</a>
+      <a href="#pesquisa">Pesquisa</a>
+      <a href="#campanha">Campanha</a>
+      <a href="#equipe">Equipe</a>
+      <a href="#lancamento">Lançamento 3D</a>
+      <a href="#proximos-passos">Próximos passos</a>
+    </nav>
+    <button id="full" type="button">Tela cheia</button>
+    <div id="progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="inicio">
+
+    <!-- HERO -->
+    <section class="hero chapter" aria-labelledby="intro-title">
+      <img src="media/trio.webp" alt="Os três sabores da Granoly sobre uma base de pedra com iluminação dourada." fetchpriority="high">
+      <div class="hero-copy">
+        <p class="eyebrow">LEFIORA APRESENTA</p>
+        <h1 id="intro-title">Granoly</h1>
+        <p>Como a pesquisa do grupo deu origem a uma nova identidade e a novas embalagens para a granola da Lefiora.</p>
+        <a class="button" href="#problema">Começar apresentação</a>
+      </div>
+    </section>
+
+    <!-- O PROBLEMA -->
+    <section id="problema" class="split light chapter diagnosis" aria-labelledby="problem-title">
+      <div>
+        <p class="eyebrow">O PROBLEMA</p>
+        <h2 id="problem-title">Por que a granola vendia pouco?</h2>
+        <p>A embalagem antiga de 200 g tinha fecho zip, mas faltava um rótulo completo com lista de ingredientes, informação nutricional e gramatura visível. O formato também dificultava o consumo em porções individuais.</p>
+        <dl class="problem-data">
+          <div><dt>18 unidades</dt><dd>vendidas de junho a agosto de 2026</dd></div>
+          <div><dt>75%</dt><dd>não conheciam a Lefiora (33 de 44 participantes)</dd></div>
+        </dl>
+        <small>Fontes: briefing da Lefiora e pesquisa de campo da equipe.</small>
+      </div>
+      <figure>
+        <img src="media/embalagem-antiga.webp" width="549" height="657" alt="Foto da embalagem antiga da granola Lefiora, registrada pelo grupo.">
+        <figcaption>Embalagem anterior</figcaption>
+      </figure>
+    </section>
+
+    <!-- A MARCA -->
+    <section id="marca" class="brand-story chapter" aria-labelledby="brand-story-title">
+      <div>
+        <p class="eyebrow">A MARCA QUE CRIAMOS</p>
+        <h2 id="brand-story-title" data-rise><span class="rise-line">Granoly</span></h2>
+        <p class="brand-slogan">Pura castanha, puro sabor, zero culpa.</p>
+      </div>
+      <div>
+        <p><strong>Grano</strong> significa “grão” em italiano. Acrescentamos <strong>ly</strong> para dar ao nome um toque de sofisticação e sutileza.</p>
+        <p>A tipografia parte do logotipo da Lefiora e traz detalhes orgânicos que remetem ao natural e ao artesanal. As novas embalagens adotam um visual minimalista e premium para quem busca produtos diferenciados na alimentação saudável.</p>
+      </div>
+    </section>
+
+    <!-- A SOLUÇÃO: VITRINE 3D DOS TRÊS SABORES -->
+    <section id="linha" class="line-showcase chapter" aria-labelledby="line-title">
+      <p class="eyebrow">A SOLUÇÃO · INTERATIVA EM 3D</p>
+      <h2 id="line-title" data-rise>
+        <span class="rise-line">Três sabores.</span><br class="rise-break">
+        <span class="rise-line">Para cada refeição do seu dia a dia</span>
+      </h2>
+
+      <!-- 3D WebGL Trio Stage (Cacau, Tradicional, Salgada) -->
+      <div id="stage-trio-3d" class="webgl-stage-trio" aria-label="Modelos 3D interativos das embalagens Granoly Cacau, Tradicional e Salgada"></div>
+
+      <div class="stage-3d-controls">
+        <button type="button" class="ctrl-3d-btn" id="btn-trio-flip">Virar as 3 embalagens (Frente / Verso ↻)</button>
+        <button type="button" class="ctrl-3d-btn" id="btn-trio-reset">Alinhar Frente</button>
+        <span class="stage-3d-hint">Arraste com o mouse para girar os 3 pacotes em 360°</span>
+      </div>
+    </section>
+
+    <!-- VÍDEO: GRANOLY NA TIGELA -->
+    <section id="crocancia" class="pour-story chapter" aria-labelledby="pour-preview-title">
+      <div class="pour-scene">
+        <video id="pour-video" muted loop playsinline preload="none" poster="media/granola-video-capa.webp" aria-label="Filmagem ilustrativa de granola caindo na tigela">
+          <source src="media/granoly-queda-continua.mp4" type="video/mp4">
+        </video>
+        <img class="pour-cover" src="media/granola-video-capa.webp" width="1280" height="720" alt="Embalagem Granoly Tradicional em pé." loading="lazy">
+        <div class="pour-overlay">
+          <h2 id="pour-preview-title">Granoly na tigela</h2>
+          <button id="video-toggle" class="button" type="button" aria-controls="pour-video">Ver a granola cair</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELETOR DE SABORES COM INSPETOR 3D INDIVIDUAL -->
+    <section id="sabores" class="flavors chapter" data-flavor="tradicional">
+      <div class="flavor-copy">
+        <p class="eyebrow">LINHA GRANOLY · RÓTULO 360°</p>
+        <h2>Três sabores.<br>Mais de um jeito<br>de comer granola.</h2>
+        <div class="choices" role="group" aria-label="Escolher sabor">
+          <button type="button" data-key="tradicional" aria-pressed="true">Tradicional</button>
+          <button type="button" data-key="cacau" aria-pressed="false">Cacau</button>
+          <button type="button" data-key="salgada" aria-pressed="false">Salgada</button>
+        </div>
+        <p id="flavor-description" aria-live="polite">Com frutas, na tigela do café da manhã.</p>
+
+        <div class="flavor-3d-actions">
+          <button type="button" class="ctrl-3d-btn active" id="btn-single-front">Frente (Tigela)</button>
+          <button type="button" class="ctrl-3d-btn" id="btn-single-back">Verso (Tabela &amp; QR Code)</button>
+          <button type="button" class="ctrl-3d-btn" id="btn-single-side">Perfil Doypack</button>
+        </div>
+      </div>
+
+      <!-- 3D WebGL Single Flavor Inspector -->
+      <div id="stage-flavor-3d" class="webgl-stage-single" aria-label="Embalagem 3D interativa do sabor selecionado"></div>
+    </section>
+
+    <!-- FORMATOS 50g E 200g EM 3D + TABELA DE PREÇOS -->
+    <section class="split light chapter" id="formatos">
+      <div>
+        <p class="eyebrow">EMBALAGEM</p>
+        <h2>50 g e 200 g</h2>
+        <table class="price-table">
+          <caption>Preço final por canal</caption>
+          <thead>
+            <tr><th scope="col">Canal de venda</th><th scope="col">50 g</th><th scope="col">200 g</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Quiosque Lefiora</th><td>R$ 9,90</td><td>R$ 36,90</td></tr>
+            <tr><th scope="row">Outros pontos de venda</th><td>R$ 12,00</td><td>R$ 39,00</td></tr>
+          </tbody>
+        </table>
+        <p>Uma porção menor para experimentar e um pacote maior para ter em casa.</p>
+        <p class="secondary">O novo rótulo reúne a lista de ingredientes, a informação nutricional, QR Code e a gramatura. Gire os pacotes ao lado para comparar os tamanhos de 50 g e 200 g em 3D.</p>
+      </div>
+
+      <div>
+        <div id="stage-sizes-3d" class="webgl-stage-sizes" aria-label="Comparativo 3D das embalagens de 50 g e 200 g"></div>
+        <div class="sizes-controls" role="group" aria-label="Alternar sabor e ângulo na comparação 50g e 200g">
+          <button type="button" class="active" data-size-flavor="tradicional">Tradicional</button>
+          <button type="button" data-size-flavor="cacau">Cacau</button>
+          <button type="button" data-size-flavor="salgada">Salgada</button>
+          <button type="button" id="btn-sizes-flip">Virar Frente / Verso ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESQUISA -->
+    <section id="pesquisa" class="study chapter">
+      <p class="eyebrow">MERCADO E VALIDAÇÃO</p>
+      <h2>O que a pesquisa mostrou</h2>
+      <div class="metrics">
+        <div><strong>75%</strong><p>não conheciam a Lefiora</p><small>33 de 44</small></div>
+        <div><strong>56,8%</strong><p>gostariam de experimentar</p><small>25 de 44</small></div>
+        <div><strong>60,5%</strong><p>destacaram o sabor na escolha</p><small>26 de 43</small></div>
+      </div>
+      <small>Pesquisa de campo da equipe. Supermercados foram citados por 33 de 44 participantes.</small>
+    </section>
+
+    <!-- TESTE A/B -->
+    <section class="split light chapter" id="embalagem">
+      <div>
+        <p class="eyebrow">TESTE A/B</p>
+        <h2>8 de 11 escolheram a tigela</h2>
+        <p>A imagem do prato pronto ajudou os participantes a imaginar como consumir a Granoly. As outras três pessoas preferiram ver os ingredientes.</p>
+        <small>Pesquisa da equipe com 11 participantes, em 22 de novembro de 2026.</small>
+      </div>
+      <figure>
+        <img src="media/teste.webp" alt="Protótipos da embalagem com tigela e com ingredientes, lado a lado." loading="lazy">
+      </figure>
+    </section>
+
+    <!-- TRANSIÇÃO CAMPANHA -->
+    <section class="scroll-scene chapter" aria-labelledby="tigela-campanha">
+      <div class="scroll-stage">
+        <img src="media/manha.webp" alt="" loading="lazy">
+        <div class="scroll-caption">
+          <p class="eyebrow">DA EMBALAGEM À CAMPANHA</p>
+          <h2 id="tigela-campanha" data-rise>
+            <span class="rise-line">Um jeito gostoso</span><br class="rise-break">
+            <span class="rise-line">de comer bem.</span>
+          </h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAMPANHA -->
+    <section id="campanha" class="campaign chapter" aria-labelledby="campaign-title">
+      <div class="campaign-intro">
+        <p class="eyebrow">CAMPANHA GRANOLY</p>
+        <h2 id="campaign-title" data-rise>
+          <span class="rise-line">Comer bem</span><br class="rise-break">
+          <span class="rise-line">não precisa ser sacrifício</span>
+        </h2>
+      </div>
+      <div class="editorial campaign-reveal">
+        <figure>
+          <img src="media/manha.webp" alt="Granoly Tradicional servida com frutas no café da manhã." loading="lazy">
+          <figcaption>Tradicional com frutas</figcaption>
+        </figure>
+        <figure>
+          <img src="media/salada.webp" alt="Granoly Salgada sobre uma salada de folhas e abacate." loading="lazy">
+          <figcaption>Salgada na salada</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- INSTAGRAM -->
+    <section id="instagram" class="split social light chapter">
+      <div>
+        <p class="eyebrow">PRESENÇA DIGITAL</p>
+        <h2>Granoly no Instagram</h2>
+        <p>O perfil apresenta os sabores e mostra como incluir a granola em diferentes refeições.</p>
+        <a class="button" href="https://www.instagram.com/granolylefiora/" target="_blank" rel="noopener noreferrer">@granolylefiora</a>
+      </div>
+      <figure>
+        <img src="media/instagram.png" width="1730" height="1483" alt="Captura enviada pela equipe com o perfil granolylefiora, seus destaques e as três peças da campanha." loading="lazy">
+      </figure>
+    </section>
+
+    <!-- CENA CROC -->
+    <section class="scroll-scene chapter" aria-labelledby="crunch-cut-title">
+      <div class="scroll-stage">
+        <img src="media/close-croc.webp" alt="" loading="lazy">
+        <div class="scroll-caption">
+          <p class="eyebrow">GRANOLY SALGADA</p>
+          <h2 id="crunch-cut-title" data-rise><span class="rise-line">Salada também faz <em>croc.</em></span></h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIPE -->
+    <section id="equipe" class="team chapter" aria-labelledby="team-title">
+      <p class="eyebrow">EQUIPE DO PROJETO</p>
+      <h2 id="team-title" data-rise><span class="rise-line">Quem fez a Granoly ganhar forma</span></h2>
+      <div class="team-grid">
+        <article class="team-card">
+          <div class="team-portrait-frame"><img class="team-portrait" src="media/sandro-nascimento.webp" alt="" loading="lazy"></div>
+          <h3>Sandro Nascimento</h3>
+          <p>Gestor do projeto e designer de produto</p>
+        </article>
+        <article class="team-card">
+          <div class="team-portrait-frame"><img class="team-portrait" src="media/eduarda-fernandes.webp" alt="" loading="lazy"></div>
+          <h3>Eduarda Fernandes</h3>
+          <p>Redatora e analista administrativa</p>
+        </article>
+        <article class="team-card">
+          <div class="team-portrait-frame"><img class="team-portrait" src="media/georgea-viana.webp" alt="" loading="lazy"></div>
+          <h3>Geórgea Viana</h3>
+          <p>Criação estratégica</p>
+        </article>
+        <article class="team-card">
+          <div class="team-portrait-frame"><img class="team-portrait" src="media/ana-clara.webp" alt="" loading="lazy"></div>
+          <h3>Ana Clara de Almeida Barbosa</h3>
+          <p>Pesquisadora de campo e designer gráfica</p>
+        </article>
+        <article class="team-card">
+          <div class="team-portrait-frame"><img class="team-portrait" src="media/nairilene-araujo.webp" alt="" loading="lazy"></div>
+          <h3>Nairilene Lopes Araújo</h3>
+          <p>Fotógrafa e videomaker</p>
+        </article>
+        <article class="team-card">
+          <div class="team-portrait-frame"><img class="team-portrait" src="media/joao-victor.webp" alt="" loading="lazy"></div>
+          <h3>João Victor Medeiros Braga</h3>
+          <p>Coleta de dados e pesquisa de campo</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- LANÇAMENTO: GRANOLY PROTEICA EM 3D -->
+    <section id="lancamento" class="protein-launch chapter" aria-labelledby="launch-title">
+      <header class="launch-copy">
+        <p class="eyebrow">PRÉVIA DE LANÇAMENTO · 3D INTERATIVO</p>
+        <h2 id="launch-title">Granoly <em>Proteica</em></h2>
+        <p>Com proteína de ervilha. Embalagens de 50 g e 200 g.</p>
+      </header>
+      <figure class="launch-stage">
+        <div class="launch-beam" aria-hidden="true"></div>
+        <div id="stage-proteica-3d" class="webgl-stage-proteica" aria-label="Embalagens 3D da Granoly Proteica 50 g e 200 g"></div>
+        <div class="stage-3d-controls">
+          <button type="button" class="ctrl-3d-btn" id="btn-prot-flip">Virar Frente / Verso ↻</button>
+        </div>
+        <figcaption>Meta do protótipo: 20 g de proteína. Porção a definir. (Arraste para girar em 3D)</figcaption>
+      </figure>
+    </section>
+
+    <!-- PRÓXIMOS PASSOS -->
+    <section id="proximos-passos" class="community chapter" aria-labelledby="community-title">
+      <header class="community-intro">
+        <p class="eyebrow">PRÓXIMOS PASSOS</p>
+        <h2 id="community-title" data-rise>
+          <span class="rise-line">Uma corrida</span><br>
+          <span class="rise-line">que também doa.</span>
+        </h2>
+        <p>Proposta de corrida solidária da Granoly para reunir quem treina e busca qualidade de vida, apresentar a marca e arrecadar alimentos não perecíveis.</p>
+      </header>
+      <div class="community-actions">
+        <div>
+          <h3>Corrida solidária</h3>
+          <p>Convidar participantes a doar alimentos e oferecer degustação na chegada. A proposta é medir os quilos arrecadados e as amostras distribuídas.</p>
+        </div>
+        <div>
+          <h3>Eventos fitness</h3>
+          <p>Expor os sabores da Granoly e colher opiniões. A versão proteica é uma ideia de produto a desenvolver e validar com esse público.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENCERRAMENTO -->
+    <section class="closing chapter" id="final">
+      <img src="media/campanha.webp" alt="Peça oficial da campanha com os três sabores Granoly." loading="lazy">
+      <div>
+        <p class="eyebrow">PROJETO DE MARKETING</p>
+        <h2>Granoly</h2>
+        <p>Uma linha da Lefiora.</p>
+        <a class="button" href="#inicio">Voltar ao início</a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="granoly_vr3_textures.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
